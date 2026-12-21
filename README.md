@@ -39,7 +39,8 @@ O repositório não versiona APKs, chaves de assinatura ou arquivos `local.prope
 
 - Navegação por pastas, busca, ordenação, modo lista/grade e arquivos ocultos configuráveis, sem limite artificial de itens ou profundidade.
 - Acesso aos volumes montados pelo Android, incluindo cartão SD quando presente, sem exibir armazenamento fictício.
-- Seleção múltipla, nova pasta, renomeação sem sobrescrita, cópia e movimento para pastas escolhidas pelo Seletor de Pastas do Android.
+- Seleção múltipla com modo dedicado, nova pasta, renomeação sem sobrescrita, cópia e movimento para pastas escolhidas pelo Seletor de Pastas do Android.
+- Menus de contexto com abertura, cópia, movimento, renomeação, compactação, extração, compartilhamento, propriedades e exclusão; miniaturas de imagens e vídeos, filtros por tipo e atualização da listagem.
 - Acesso alternativo a pastas protegidas por SAF, com permissões persistentes, lista de pastas autorizadas e revogação nas Configurações.
 - Compartilhamento e abertura com aplicativos compatíveis por `FileProvider`.
 - Favoritos, lixeira com restauração, exclusão permanente e preferências persistidas em `SharedPreferences`.
