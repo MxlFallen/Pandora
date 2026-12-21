@@ -1,6 +1,7 @@
 name: Build Pandora APK
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - "vibe/pandora-android-init-846085"
