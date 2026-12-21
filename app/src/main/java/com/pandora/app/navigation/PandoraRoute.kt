@@ -17,4 +17,8 @@ sealed class PandoraRoute(val route: String) {
     data object Trash : PandoraRoute("trash")
     data object Favorites : PandoraRoute("favorites")
     data object Settings : PandoraRoute("settings")
+    data object ImageViewer : PandoraRoute("image/{path}")
+    data object VideoPlayer : PandoraRoute("videoPlayer/{path}")
+    data object MusicPlayer : PandoraRoute("musicPlayer/{path}")
+    data object ComicReader : PandoraRoute("comicReader/{path}")
 }

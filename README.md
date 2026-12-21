@@ -1,108 +1,109 @@
 # Pandora
 
-Uma plataforma modular de gerenciamento de arquivos para Android. O Pandora pretende reunir em um único aplicativo ferramentas para navegar, organizar, visualizar, converter e transferir arquivos, integrar serviços de nuvem e administrar arquivos entre dispositivos autorizados.
+Pandora é uma central modular de gerenciamento de arquivos para Android, com identidade visual escura e dourada definida pelo **Sistema de Interface dos Titãs (SIT)**. O projeto utiliza Kotlin, Jetpack Compose, Material3 e armazenamento local real.
 
-> Status: planejamento e estruturação inicial. As funcionalidades descritas neste documento são objetivos do projeto, não recursos já implementados.
+> Status: implementação Android inicial funcional. O explorador, a persistência e vários módulos já têm comportamento real; integrações externas, alguns formatos e parte dos reprodutores ainda estão em evolução.
 
-## Objetivos
+## Compilação
 
-- Gerenciar arquivos do armazenamento interno e cartão SD.
-- Reunir ferramentas especializadas em módulos independentes.
-- Oferecer ampla compatibilidade de formatos por meio de leitores próprios e bibliotecas integradas.
-- Integrar serviços de armazenamento em nuvem.
-- Transferir arquivos entre dispositivos próximos.
-- Permitir acesso remoto a arquivos de outro dispositivo Pandora, sempre com pareamento, autorização e permissões explícitas.
-- Manter uma interface consistente, modular e expansível.
+Requisitos:
 
-## Módulos planejados
+- JDK 17
+- Android SDK Platform 34 e Build Tools 34
+- Android Studio ou Gradle 8.7
 
-### Tela inicial e gerenciamento
-- Armazenamento interno e cartão SD.
-- Navegação por pastas e arquivos.
-- Lixeira, Favoritos e Configurações.
+```bash
+./gradlew :app:assembleDebug
+```
 
-### Módulos de conteúdo e ferramentas
-- **Galeria** — organização e acesso a coleções de imagens.
-- **Biblioteca** — livros e quadrinhos, incluindo formatos como EPUB, CBR e CBZ.
-- **Reprodutor de Música** — reprodução e organização de áudio.
-- **Visualizador de Imagens** — abertura de formatos de imagem comuns e especializados.
-- **Reprodutor de Vídeo** — reprodução de formatos de vídeo compatíveis.
-- **Conversor** — conversão entre formatos suportados.
-- **Compactados** — exploração, compactação e extração de arquivos compactados.
-- **Aplicativos** — acesso a aplicativos instalados e gerenciamento de pacotes APK compatíveis.
-- **Nuvem** — integração com provedores como Google Drive, MEGA, TeraBox e outros, conforme APIs e condições de cada serviço.
-- **Compartilhamento** — envio e recebimento de arquivos pela rede local.
-- **Acesso remoto** — navegação e gerenciamento autorizado dos arquivos de outro dispositivo com Pandora.
+O APK de debug é gerado em `app/build/outputs/apk/debug/app-debug.apk`. Para validar o projeto:
 
-## Compatibilidade de arquivos
+```bash
+./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
 
-A compatibilidade será ampliada progressivamente. Entre os formatos e famílias de formatos que queremos investigar estão:
+O repositório não versiona APKs, chaves de assinatura ou arquivos `local.properties`.
 
-- Imagens: JPG, PNG, WEBP, GIF, SVG e PSD.
-- Documentos e livros: PDF, TXT, EPUB e formatos de documentos comuns.
-- Quadrinhos: CBR e CBZ.
-- Áudio e vídeo: MP3, FLAC, WAV, OGG, MP4, MKV e outros formatos compatíveis.
-- Compactados: ZIP, 7Z, TAR e RAR, conforme suporte técnico e licenciamento.
-- Arquivos de desenvolvimento e projetos: JSON, XML, HTML, CSS, arquivos de projetos RPG Maker e outros formatos especializados.
+## O que está implementado
 
-A extensão não garante, por si só, que um arquivo seja compatível. Cada formato será avaliado quanto a bibliotecas disponíveis, limitações técnicas, segurança e licença. Formatos proprietários ou pouco documentados podem exigir suporte parcial.
+### SIT e navegação
 
-## Arquitetura pretendida
+- Paleta carvão, bronze e ouro envelhecido com tema escuro fixo.
+- Cabeçalho PANDORA, subtítulo, retorno e menu de três pontos.
+- Cards, botões, diálogos, listas, grade e barra inferior reutilizáveis.
+- Tela inicial com armazenamento principal, cartão SD detectado, grade de módulos e navegação para Lixeira, Favoritos e Configurações.
 
-O Pandora será desenvolvido de forma modular. A intenção é separar:
+### Explorador e persistência
 
-- **Aplicativo principal:** inicialização, navegação e integração dos módulos.
-- **Sistema de Interface dos Titãs (SIT):** padrões visuais compartilhados, componentes e comportamento da interface.
-- **Módulos:** recursos especializados, isolados sempre que possível.
-- **Camada de compatibilidade:** identificação de formatos e encaminhamento para leitores, conversores ou bibliotecas adequados.
-- **Serviços compartilhados:** acesso a arquivos, permissões, armazenamento, rede, preferências e tarefas em segundo plano.
+- Navegação por pastas, busca, ordenação, modo lista/grade e arquivos ocultos configuráveis.
+- Seleção múltipla, nova pasta, renomeação sem sobrescrita, cópia e movimento para pastas escolhidas pelo Seletor de Pastas do Android.
+- Compartilhamento e abertura com aplicativos compatíveis por `FileProvider`.
+- Favoritos, lixeira com restauração, exclusão permanente e preferências persistidas em `SharedPreferences`.
+- Criação de pacotes ZIP a partir da seleção de itens.
 
-A arquitetura e as tecnologias finais serão definidas durante a preparação do projeto Android.
+### Módulos de conteúdo
 
-## Identidade visual
+- **Galeria e Imagens:** varredura local, miniaturas, busca, favoritos e visualizador com zoom, movimento por arrasto, rotação, informações e compartilhamento.
+- **Música:** biblioteca local e reprodutor em segundo plano com serviço em primeiro plano e controles na notificação.
+- **Vídeo:** reprodutor interno com controles do sistema, velocidade e retomada da posição.
+- **Biblioteca:** listagem de documentos, livros e quadrinhos; leitor CBZ nativo com paginação e progresso salvo. EPUB/PDF abrem com aplicativos compatíveis; CBR exige biblioteca RAR.
+- **Compactados:** listagem e leitura de ZIP/CBZ, extração individual ou completa com proteção contra caminhos insegros e criação de ZIP.
+- **Aplicativos:** lista de pacotes visíveis, informações, inicialização, desinstalação e localização/compartilhamento de APKs.
+- **Conversor offline:** imagens para PDF, imagens para CBZ e CBZ para PDF usando APIs nativas.
 
-O Pandora utilizará os padrões do **Sistema de Interface dos Titãs (SIT)**:
+### Redes e integrações
 
-- Tema escuro como padrão inicial.
-- Paleta carvão, bronze, ouro envelhecido e tons de pergaminho.
-- Layout compacto e organizado.
-- Componentes e menus consistentes entre módulos.
-- Interfaces especializadas podem preservar controles próprios quando isso for melhor para a função.
+- **Compartilhamento:** seleção real de arquivos e folha de compartilhamento do Android.
+- **Nuvem:** arquitetura `CloudProvider`/`CloudRegistry` preparada, mas nenhum provedor está conectado.
+- **Acesso remoto:** desativado até que pareamento, confirmação, criptografia, permissões, revogação e encerramento de sessão sejam implementados.
 
-### Padrões já definidos para a tela inicial
+## Limitações explícitas
 
-- Armazenamento interno e cartão SD lado a lado.
-- Grade de módulos com quatro colunas.
-- Sem área de arquivos recentes na tela inicial.
-- Barra inferior com Lixeira, Favoritos e Configurações.
-- Menu de três pontos pequeno, ancorado no canto.
-- Ações de seleção e menus contextuais em painéis inferiores.
-- Diálogos de confirmação e operações como descompactação centralizados.
+Esta versão não simula funcionalidades ausentes. Entre os pontos ainda pendentes:
 
-## Segurança e privacidade
+- Integrações autenticadas com Google Drive, MEGA, TeraBox, OneDrive e Dropbox.
+- Descoberta Wi-Fi direta, recepção de transferência e acesso remoto entre aparelhos.
+- CBR/RAR, 7z e outros compactados que exigem bibliotecas específicas.
+- Edição de camadas PSD/IPV e conversões que exigem renderizadores ou codecs adicionais.
+- Equalizador, edição completa de metadados e suporte avançado a faixas de vídeo.
+- Backup de aplicativos e instalação de XAPK com splits.
 
-- O acesso remoto entre dispositivos exigirá instalação do Pandora nos dois aparelhos, pareamento e autorização explícita no dispositivo acessado.
-- As sessões remotas deverão ser encerráveis e revogáveis.
-- Transferências e conexões deverão usar mecanismos seguros e autenticação adequada.
-- Acesso a arquivos e serviços externos respeitará as permissões do Android e as APIs dos provedores.
-- Bibliotecas e projetos de terceiros serão avaliados antes da integração, respeitando suas licenças e condições de distribuição.
+Os aplicativos de referência mencionados no planejamento não foram copiados e seu código proprietário não foi incorporado.
 
-## Roadmap inicial
+## Arquitetura
 
-1. Definir arquitetura, estrutura do projeto e padrões SIT.
-2. Implementar navegação, armazenamento e gerenciador de arquivos.
-3. Desenvolver os módulos de conteúdo e visualização.
-4. Adicionar compactação, extração e conversão.
-5. Integrar serviços de nuvem.
-6. Implementar compartilhamento local.
-7. Implementar acesso remoto autorizado.
-8. Expandir a compatibilidade de formatos.
-9. Testar, otimizar e preparar versões instaláveis.
+Mais detalhes em [Arquitetura do Pandora](docs/ARCHITECTURE.md).
 
-## Aplicativos e bibliotecas de referência
+```text
+app/
+├── data/       persistência de favoritos, lixeira e preferências
+├── engine/     identificação por extensão e assinatura de conteúdo
+├── modules/    telas dos módulos e visualizadores
+├── navigation/ rotas do Compose Navigation
+├── services/   arquivos, armazenamento, permissões, ZIP, mídia e integrações
+└── sit/        tema e componentes visuais compartilhados
+```
 
-Aplicativos de referência podem orientar funcionalidades e experiência de uso. Sua inclusão no Pandora dependerá da disponibilidade do código-fonte, compatibilidade técnica, licença e autorização de distribuição. Um APK não equivale ao código-fonte original nem concede automaticamente direito de reutilização.
+O Pandora Engine identifica o tipo real do arquivo e sugere o módulo responsável. Operações de arquivos são recursivas e validam destinos; extração de ZIP rejeita entradas que tentem sair do diretório de destino.
 
-## Estado do projeto
+## Testes
 
-Este repositório está em fase inicial. Estrutura, documentação técnica, decisões de arquitetura e implementação serão atualizadas conforme o desenvolvimento avançar.
+Os testes unitários cobrem:
+
+- categorização e roteamento pelo Pandora Engine;
+- preservação de extensões específicas de arquivos baseados em ZIP;
+- cópia, movimento, renomeação e criação de nomes únicos;
+- extração/criação de ZIP e rejeição de ZIP Slip.
+
+## Roadmap
+
+1. Completar leitores EPUB/PDF e metadados de leitura.
+2. Expandir compactados e conversões com bibliotecas licenciadas.
+3. Implementar compartilhamento Wi-Fi direto com descoberta, progresso e cancelamento.
+4. Implementar acesso remoto autorizado com pareamento e criptografia.
+5. Adicionar integrações de nuvem mediante APIs e autenticação explícitas.
+6. Ampliar testes de instrumentação em dispositivos Android.
+
+## Referências de produto
+
+RS File Manager, Galeria Pro, Music Player, Comibook, Send to TV, iTag e ibis Paint X são referências de experiência. Seu código, recursos e licenças não são incorporados automaticamente ao Pandora.

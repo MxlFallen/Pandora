@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.pandora.app.navigation.PandoraRoute
@@ -89,10 +90,11 @@ val modulesList = listOf(
 
 @Composable
 fun HomeScreen(navController: NavController) {
+    val context = LocalContext.current
     var storages by remember { mutableStateOf<List<StorageInfo>>(emptyList()) }
 
-    LaunchedEffect(Unit) {
-        storages = StorageService.getAllStorages()
+    LaunchedEffect(context) {
+        storages = StorageService.getAllStorages(context)
     }
 
     Column(
@@ -107,7 +109,6 @@ fun HomeScreen(navController: NavController) {
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Cards de armazenamento
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -119,12 +120,13 @@ fun HomeScreen(navController: NavController) {
                         storage = storage,
                         modifier = Modifier.weight(1f),
                         onClick = {
-                            navController.navigate(PandoraRoute.Explorer.route)
+                            navController.navigate(
+                                "explorer/${java.net.URLEncoder.encode(storage.path, "UTF-8")}"
+                            )
                         }
                     )
                 }
                 if (storages.size == 1) {
-                    // Placeholder para SD card quando não disponível
                     Box(modifier = Modifier.weight(1f)) {
                         StorageCard(
                             storage = StorageInfo("Cartão SD", 0, 0, "", false),
@@ -158,7 +160,6 @@ fun HomeScreen(navController: NavController) {
             }
         }
 
-        // Barra inferior
         PandoraBottomBar(navController = navController)
     }
 }

@@ -3,9 +3,12 @@ package com.pandora.app.services
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 
@@ -13,7 +16,6 @@ object PermissionService {
 
     private const val REQ_STORAGE = 1001
     private const val REQ_MEDIA = 1002
-    private const val REQ_MANAGE_STORAGE = 1003
 
     fun needsStoragePermission(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -45,18 +47,21 @@ object PermissionService {
         }
     }
 
-    fun canManageAllFiles(context: Context): Boolean {
+    fun canManageAllFiles(): Boolean {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
     }
 
     fun requestManageAllFiles(activity: Activity) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-            val intent = android.content.Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)
-            activity.startActivityForResult(intent, REQ_MANAGE_STORAGE)
+        if (!canManageAllFiles()) {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION,
+                Uri.parse("package:${activity.packageName}")
+            )
+            activity.startActivity(intent)
         }
     }
 
     fun hasAllPermissions(context: Context): Boolean {
-        return !needsStoragePermission(context) && canManageAllFiles(context)
+        return !needsStoragePermission(context) && canManageAllFiles()
     }
 }

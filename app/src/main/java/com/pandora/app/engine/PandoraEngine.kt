@@ -30,7 +30,6 @@ object PandoraEngine {
     private val codeExtensions = setOf("json", "xml", "html", "css", "js", "kt", "java", "py", "cpp", "c")
     private val textExtensions = setOf("txt", "md", "log", "csv")
 
-    // Assinaturas de magic bytes (primeiros bytes do arquivo)
     private val magicSignatures: Map<String, ByteArray> = mapOf(
         "jpg" to byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte()),
         "png" to byteArrayOf(0x89.toByte(), 0x50.toByte(), 0x4E.toByte(), 0x47.toByte()),
@@ -57,7 +56,13 @@ object PandoraEngine {
     fun identifyWithSignature(file: File): FileInfo {
         val ext = file.extension.lowercase()
         val signature = readSignature(file)
-        val detectedExt = detectFromSignature(signature) ?: ext
+        val signatureExtension = detectFromSignature(signature)
+        val zipBasedExtensions = apkExtensions + bookExtensions + comicExtensions + setOf("odt", "docx")
+        val detectedExt = if (signatureExtension == "zip" && ext in zipBasedExtensions) {
+            ext
+        } else {
+            signatureExtension ?: ext
+        }
         val category = categoryFromExtension(detectedExt)
         val module = moduleFromCategory(category)
         val mime = mimeFromExtension(detectedExt)
@@ -115,7 +120,16 @@ object PandoraEngine {
 
     private fun readSignature(file: File, maxBytes: Int = 16): ByteArray {
         return try {
-            file.inputStream().use { it.readNBytes(maxBytes) }
+            file.inputStream().use { input ->
+                val buffer = ByteArray(maxBytes)
+                var total = 0
+                while (total < maxBytes) {
+                    val read = input.read(buffer, total, maxBytes - total)
+                    if (read < 0) break
+                    total += read
+                }
+                buffer.copyOf(total)
+            }
         } catch (e: Exception) {
             ByteArray(0)
         }

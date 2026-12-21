@@ -2,7 +2,6 @@ package com.pandora.app.sit.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Paleta SIT — Pandora (preto/carvão + ouro envelhecido)
 val PandoraBackground = Color(0xFF121212)
 val PandoraSurfaceDark = Color(0xFF1A1916)
 val PandoraSurface = Color(0xFF24221D)

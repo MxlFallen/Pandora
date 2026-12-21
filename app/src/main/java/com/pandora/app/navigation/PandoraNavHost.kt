@@ -5,8 +5,23 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.pandora.app.modules.home.HomeScreen
+import com.pandora.app.modules.apps.AppsScreen
+import com.pandora.app.modules.archives.ArchivesScreen
+import com.pandora.app.modules.converter.ConverterScreen
 import com.pandora.app.modules.explorer.ExplorerScreen
-import com.pandora.app.modules.shared.PlaceholderScreen
+import com.pandora.app.engine.FileCategory
+import com.pandora.app.modules.library.ComicReaderScreen
+import com.pandora.app.modules.library.FavoritesScreen
+import com.pandora.app.modules.library.SettingsScreen
+import com.pandora.app.modules.library.TrashScreen
+import com.pandora.app.modules.images.ImageViewerScreen
+import com.pandora.app.modules.music.MusicPlayerScreen
+import com.pandora.app.modules.network.CloudScreen
+import com.pandora.app.modules.network.RemoteScreen
+import com.pandora.app.modules.network.ShareScreen
+import com.pandora.app.modules.shared.MediaBrowserScreen
+import com.pandora.app.modules.video.VideoPlayerScreen
+import java.io.File
 
 @Composable
 fun PandoraNavHost(navController: NavHostController) {
@@ -25,47 +40,85 @@ fun PandoraNavHost(navController: NavHostController) {
             val path = java.net.URLDecoder.decode(encodedPath, "UTF-8")
             ExplorerScreen(navController = navController, path = path)
         }
+        composable(PandoraRoute.ImageViewer.route) { backStackEntry ->
+            val path = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("path") ?: "", "UTF-8")
+            ImageViewerScreen(file = File(path), navController = navController)
+        }
+        composable(PandoraRoute.VideoPlayer.route) { backStackEntry ->
+            val path = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("path") ?: "", "UTF-8")
+            VideoPlayerScreen(file = File(path), navController = navController)
+        }
+        composable(PandoraRoute.MusicPlayer.route) { backStackEntry ->
+            val path = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("path") ?: "", "UTF-8")
+            MusicPlayerScreen(file = File(path), navController = navController)
+        }
+        composable(PandoraRoute.ComicReader.route) { backStackEntry ->
+            val path = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("path") ?: "", "UTF-8")
+            ComicReaderScreen(file = File(path), navController = navController)
+        }
         composable(PandoraRoute.Gallery.route) {
-            PlaceholderScreen(title = "Galeria", navController = navController)
+            MediaBrowserScreen(
+                title = "Galeria",
+                navController = navController,
+                categories = setOf(FileCategory.IMAGE, FileCategory.VIDEO),
+                showThumbnails = true
+            )
         }
         composable(PandoraRoute.Library.route) {
-            PlaceholderScreen(title = "Biblioteca", navController = navController)
+            MediaBrowserScreen(
+                title = "Biblioteca",
+                navController = navController,
+                categories = setOf(FileCategory.DOCUMENT, FileCategory.BOOK, FileCategory.COMIC, FileCategory.TEXT)
+            )
         }
         composable(PandoraRoute.Music.route) {
-            PlaceholderScreen(title = "Música", navController = navController)
+            MediaBrowserScreen(
+                title = "Música",
+                navController = navController,
+                categories = setOf(FileCategory.AUDIO)
+            )
         }
         composable(PandoraRoute.Images.route) {
-            PlaceholderScreen(title = "Imagens", navController = navController)
+            MediaBrowserScreen(
+                title = "Imagens",
+                navController = navController,
+                categories = setOf(FileCategory.IMAGE),
+                showThumbnails = true
+            )
         }
         composable(PandoraRoute.Video.route) {
-            PlaceholderScreen(title = "Vídeo", navController = navController)
+            MediaBrowserScreen(
+                title = "Vídeo",
+                navController = navController,
+                categories = setOf(FileCategory.VIDEO)
+            )
         }
         composable(PandoraRoute.Converter.route) {
-            PlaceholderScreen(title = "Conversor", navController = navController)
+            ConverterScreen(navController = navController)
         }
         composable(PandoraRoute.Archives.route) {
-            PlaceholderScreen(title = "Compactados", navController = navController)
+            ArchivesScreen(navController = navController)
         }
         composable(PandoraRoute.Apps.route) {
-            PlaceholderScreen(title = "Aplicativos", navController = navController)
+            AppsScreen(navController = navController)
         }
         composable(PandoraRoute.Cloud.route) {
-            PlaceholderScreen(title = "Nuvem", navController = navController)
+            CloudScreen(navController = navController)
         }
         composable(PandoraRoute.Share.route) {
-            PlaceholderScreen(title = "Compartilhamento", navController = navController)
+            ShareScreen(navController = navController)
         }
         composable(PandoraRoute.Remote.route) {
-            PlaceholderScreen(title = "Acesso remoto", navController = navController)
+            RemoteScreen(navController = navController)
         }
         composable(PandoraRoute.Trash.route) {
-            PlaceholderScreen(title = "Lixeira", navController = navController)
+            TrashScreen(navController = navController)
         }
         composable(PandoraRoute.Favorites.route) {
-            PlaceholderScreen(title = "Favoritos", navController = navController)
+            FavoritesScreen(navController = navController)
         }
         composable(PandoraRoute.Settings.route) {
-            PlaceholderScreen(title = "Configurações", navController = navController)
+            SettingsScreen(navController = navController)
         }
     }
 }
