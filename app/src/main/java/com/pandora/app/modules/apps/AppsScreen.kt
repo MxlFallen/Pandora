@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.net.Uri
-import android.os.Environment
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -92,7 +91,7 @@ fun AppsScreen(navController: NavController) {
             }
             val newApks = withContext(Dispatchers.IO) {
                 MediaLibrary.scan(
-                    Environment.getExternalStorageDirectory(),
+                    StorageService.getStorageFiles(context),
                     setOf(FileCategory.APK),
                     setOf("apk", "xapk")
                 )

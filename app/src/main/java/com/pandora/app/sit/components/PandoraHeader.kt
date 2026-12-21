@@ -24,11 +24,11 @@ import com.pandora.app.sit.theme.PandoraTextSecondary
 
 @Composable
 fun PandoraHeader(
+    modifier: Modifier = Modifier,
     title: String = "PANDORA",
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
-    onMenu: (() -> Unit)? = null,
-    modifier: Modifier = Modifier
+    onMenu: (() -> Unit)? = null
 ) {
     Box(
         modifier = modifier

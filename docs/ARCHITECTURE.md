@@ -15,6 +15,7 @@
 2. O Pandora Engine identifica categoria e módulo sugerido.
 3. A tela decide abrir internamente, usando um visualizador do Pandora, ou externamente por `FileProvider`.
 4. Operações de escrita usam destinos únicos ou o Seletor de Pastas do Android; não sobrescrevem silenciosamente.
+5. Pastas protegidas podem ser abiertas por SAF, com URI persistente e revogação nas Configurações. Rotas usam Base64 URL-safe para preservar caminhos especiais.
 
 ## Persistência e segurança
 

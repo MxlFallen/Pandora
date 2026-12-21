@@ -82,9 +82,9 @@ fun PandoraModuleCard(
 @Composable
 fun PandoraActionButton(
     label: String,
-    icon: ImageVector? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
     enabled: Boolean = true
 ) {
     val contentColor = if (enabled) PandoraTextPrimary else PandoraTextSecondary

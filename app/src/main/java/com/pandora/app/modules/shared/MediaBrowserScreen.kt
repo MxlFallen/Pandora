@@ -1,7 +1,6 @@
 package com.pandora.app.modules.shared
 
 import android.content.Context
-import android.os.Environment
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -33,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,10 +42,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.pandora.app.navigation.RouteArgs
 import com.pandora.app.data.PandoraStore
 import com.pandora.app.engine.FileCategory
 import com.pandora.app.engine.PandoraEngine
@@ -74,19 +78,30 @@ fun MediaBrowserScreen(
     onOpen: ((Context, File) -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val store = remember { PandoraStore(context) }
     var files by remember { mutableStateOf<List<File>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var query by remember { mutableStateOf("") }
     var favoriteVersion by remember { mutableStateOf(0) }
-    val root = remember { Environment.getExternalStorageDirectory() }
+    var roots by remember { mutableStateOf(StorageService.getStorageFiles(context)) }
 
-    LaunchedEffect(root) {
+    LaunchedEffect(roots) {
         loading = true
         files = withContext(Dispatchers.IO) {
-            MediaLibrary.scan(root, categories, extensions)
+            MediaLibrary.scan(roots, categories, extensions)
         }
         loading = false
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                roots = StorageService.getStorageFiles(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val visibleFiles = remember(files, query) {
@@ -99,20 +114,20 @@ fun MediaBrowserScreen(
             onOpen(context, file)
             return
         }
-        when (PandoraEngine.identify(file).category) {
+        when (PandoraEngine.identifyWithSignature(file).category) {
             FileCategory.IMAGE -> navController.navigate(
-                "image/${java.net.URLEncoder.encode(file.absolutePath, "UTF-8")}"
+                "image/${RouteArgs.encode(file.absolutePath)}"
             )
             FileCategory.VIDEO -> navController.navigate(
-                "videoPlayer/${java.net.URLEncoder.encode(file.absolutePath, "UTF-8")}"
+                "videoPlayer/${RouteArgs.encode(file.absolutePath)}"
             )
             FileCategory.AUDIO -> navController.navigate(
-                "musicPlayer/${java.net.URLEncoder.encode(file.absolutePath, "UTF-8")}"
+                "musicPlayer/${RouteArgs.encode(file.absolutePath)}"
             )
             FileCategory.COMIC -> {
                 if (file.extension.equals("cbz", ignoreCase = true)) {
                     navController.navigate(
-                        "comicReader/${java.net.URLEncoder.encode(file.absolutePath, "UTF-8")}"
+                        "comicReader/${RouteArgs.encode(file.absolutePath)}"
                     )
                 } else {
                     Toast.makeText(context, "CBR requer uma biblioteca RAR adicional", Toast.LENGTH_SHORT).show()
@@ -189,7 +204,7 @@ fun MediaBrowserScreen(
             }
         }
         Text(
-            text = "${visibleFiles.size} arquivo(s) • varredura local limitada a 400 itens",
+            text = "${visibleFiles.size} arquivo(s) • armazenamento interno e removível",
             color = PandoraTextSecondary,
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)

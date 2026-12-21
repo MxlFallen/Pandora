@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.RestartAlt
@@ -104,7 +105,7 @@ fun ImageViewerScreen(file: File, navController: NavController) {
                 Icon(Icons.Filled.RestartAlt, contentDescription = "Redefinir", tint = PandoraGold)
             }
             IconButton(onClick = { rotation += 90f }) {
-                Icon(Icons.Filled.RotateRight, contentDescription = "Girar", tint = PandoraGold)
+                Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = "Girar", tint = PandoraGold)
             }
             IconButton(onClick = {
                 try {

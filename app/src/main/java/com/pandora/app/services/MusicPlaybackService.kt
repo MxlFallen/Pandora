@@ -97,7 +97,10 @@ class MusicPlaybackService : Service() {
     }
 
     private fun togglePlayback() {
-        val mediaPlayer = player ?: return
+        val mediaPlayer = player ?: run {
+            stopSelf()
+            return
+        }
         try {
             if (mediaPlayer.isPlaying) {
                 mediaPlayer.pause()

@@ -2,7 +2,6 @@ package com.pandora.app.modules.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,6 +17,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Archive
@@ -43,6 +43,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,8 +53,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
+import com.pandora.app.navigation.RouteArgs
 import com.pandora.app.navigation.PandoraRoute
 import com.pandora.app.services.StorageInfo
 import com.pandora.app.services.StorageService
@@ -76,7 +81,7 @@ data class ModuleItem(
 
 val modulesList = listOf(
     ModuleItem("Galeria", Icons.Filled.PhotoLibrary, PandoraRoute.Gallery),
-    ModuleItem("Biblioteca", Icons.Filled.LibraryBooks, PandoraRoute.Library),
+    ModuleItem("Biblioteca", Icons.AutoMirrored.Filled.LibraryBooks, PandoraRoute.Library),
     ModuleItem("Música", Icons.Filled.PlayCircle, PandoraRoute.Music),
     ModuleItem("Imagens", Icons.Filled.Image, PandoraRoute.Images),
     ModuleItem("Vídeo", Icons.Filled.PlayCircle, PandoraRoute.Video),
@@ -91,10 +96,23 @@ val modulesList = listOf(
 @Composable
 fun HomeScreen(navController: NavController) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     var storages by remember { mutableStateOf<List<StorageInfo>>(emptyList()) }
 
-    LaunchedEffect(context) {
+    fun refreshStorages() {
         storages = StorageService.getAllStorages(context)
+    }
+
+    LaunchedEffect(context) {
+        refreshStorages()
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) refreshStorages()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Column(
@@ -121,19 +139,10 @@ fun HomeScreen(navController: NavController) {
                         modifier = Modifier.weight(1f),
                         onClick = {
                             navController.navigate(
-                                "explorer/${java.net.URLEncoder.encode(storage.path, "UTF-8")}"
+                                "explorer/${RouteArgs.encode(storage.path)}"
                             )
                         }
                     )
-                }
-                if (storages.size == 1) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        StorageCard(
-                            storage = StorageInfo("Cartão SD", 0, 0, "", false),
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = { }
-                        )
-                    }
                 }
             }
 

@@ -44,6 +44,15 @@ class ArchiveServiceTest {
     }
 
     @Test
+    fun rejectsDestinationInsideSource() {
+        val source = File(root, "source").apply { mkdirs() }
+        File(source, "page.txt").writeText("page")
+        assertThrows(IOException::class.java) {
+            ArchiveService.createZip(listOf(source), File(source, "archive.zip"))
+        }
+    }
+
+    @Test
     fun rejectsZipSlip() {
         val archive = File(root, "unsafe.zip")
         ZipOutputStream(archive.outputStream()).use { zip ->

@@ -1,8 +1,11 @@
 package com.pandora.app.services
 
 import android.content.Context
+import android.os.Build
 import android.os.Environment
 import android.os.StatFs
+import android.os.storage.StorageManager
+import android.os.storage.StorageVolume
 import java.io.File
 
 data class StorageInfo(
@@ -13,7 +16,7 @@ data class StorageInfo(
     val isPrimary: Boolean
 ) {
     val usedBytes: Long get() = totalBytes - freeBytes
-    val isAvailable: Boolean get() = totalBytes > 0
+    val isAvailable: Boolean get() = totalBytes > 0 && path.isNotBlank()
 
     fun usagePercent(): Float {
         if (totalBytes <= 0) return 0f
@@ -23,29 +26,54 @@ data class StorageInfo(
 
 object StorageService {
 
-    fun getInternalStorage(): StorageInfo {
-        return storageInfo("Armazenamento interno", Environment.getExternalStorageDirectory(), true)
+    fun getInternalStorage(context: Context): StorageInfo {
+        val primaryVolume = storageManager(context)?.getStorageVolumes()?.firstOrNull { it.isPrimary }
+        val directory = primaryVolume?.let { volumeDirectory(it) } ?: Environment.getExternalStorageDirectory()
+        return storageInfo("Armazenamento interno", directory, true)
     }
 
-    fun getExternalStorage(context: Context): StorageInfo? {
-        val primaryPath = Environment.getExternalStorageDirectory().canonicalPath
-        val secondaryDirectory = context.getExternalFilesDirs(null).drop(1).firstOrNull { it != null } ?: return null
-        val root = storageRoot(secondaryDirectory) ?: return null
-        if (root.canonicalPath == primaryPath || !root.exists()) return null
-        val info = storageInfo("Cartão SD", root, false)
-        return info.takeIf { it.isAvailable }
-    }
-
-    fun getAllStorages(context: Context): List<StorageInfo> {
-        val result = mutableListOf(getInternalStorage())
-        getExternalStorage(context)?.let { result.add(it) }
+    fun getExternalStorages(context: Context): List<StorageInfo> {
+        val primaryPath = File(getInternalStorage(context).path).canonicalFile
+        val seen = mutableSetOf(primaryPath)
+        val result = mutableListOf<StorageInfo>()
+        storageManager(context)?.getStorageVolumes().orEmpty()
+            .filter { !it.isPrimary }
+            .forEach { volume ->
+                val directory = volumeDirectory(volume)
+                if (!isMounted(volume) || !directory.exists()) return@forEach
+                val canonical = directory.canonicalFile
+                if (!seen.add(canonical)) return@forEach
+                val info = storageInfo(if (volume.isRemovable) "Cartão SD" else "Armazenamento removível", directory, false)
+                if (info.isAvailable) result.add(info)
+            }
         return result
     }
 
-    private fun storageRoot(directory: File): File? {
-        val path = directory.absolutePath
-        val androidIndex = path.indexOf("${File.separator}Android${File.separator}")
-        return if (androidIndex > 0) File(path.substring(0, androidIndex)) else directory
+    fun getExternalStorage(context: Context): StorageInfo? = getExternalStorages(context).firstOrNull()
+
+    fun getAllStorages(context: Context): List<StorageInfo> {
+        return listOf(getInternalStorage(context)) + getExternalStorages(context)
+    }
+
+    fun getStorageFiles(context: Context): List<File> = getAllStorages(context).map { File(it.path) }
+
+    private fun storageManager(context: Context): StorageManager? {
+        return context.getSystemService(StorageManager::class.java)
+    }
+
+    private fun isMounted(volume: StorageVolume): Boolean {
+        return volume.state == Environment.MEDIA_MOUNTED
+    }
+
+    @Suppress("DEPRECATION")
+    private fun volumeDirectory(volume: StorageVolume): File {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            volume.directory?.let { return it }
+        }
+        val path = runCatching {
+            volume.javaClass.getMethod("getPath").invoke(volume) as? String
+        }.getOrNull()
+        return File(path ?: throw IllegalStateException("Diretório do volume não disponível"))
     }
 
     private fun storageInfo(name: String, directory: File, primary: Boolean): StorageInfo {
@@ -62,8 +90,13 @@ object StorageService {
     fun formatBytes(bytes: Long): String {
         if (bytes <= 0) return "0 B"
         val units = arrayOf("B", "KB", "MB", "GB", "TB")
-        val digitGroups = (Math.log10(bytes.toDouble()) / Math.log10(1024.0)).toInt()
-        return String.format(java.util.Locale.getDefault(), "%.1f %s", bytes / Math.pow(1024.0, digitGroups.toDouble()), units[digitGroups])
+        val digitGroups = (Math.log10(bytes.toDouble()) / Math.log10(1024.0)).toInt().coerceIn(0, units.lastIndex)
+        return String.format(
+            java.util.Locale.getDefault(),
+            "%.1f %s",
+            bytes / Math.pow(1024.0, digitGroups.toDouble()),
+            units[digitGroups]
+        )
     }
 
     fun listFiles(dir: File): List<File> {

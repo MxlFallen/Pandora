@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items as listItems
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.CreateNewFolder
@@ -68,6 +69,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.documentfile.provider.DocumentFile
 import androidx.navigation.NavController
+import com.pandora.app.navigation.RouteArgs
 import com.pandora.app.data.PandoraStore
 import com.pandora.app.engine.FileCategory
 import com.pandora.app.engine.PandoraEngine
@@ -75,6 +77,7 @@ import com.pandora.app.services.ArchiveService
 import com.pandora.app.services.DocumentFileOperations
 import com.pandora.app.services.FileOperations
 import com.pandora.app.services.FileSharing
+import com.pandora.app.services.PermissionService
 import com.pandora.app.services.StorageService
 import com.pandora.app.sit.components.PandoraHeader
 import com.pandora.app.sit.theme.PandoraBackground
@@ -117,13 +120,22 @@ fun ExplorerScreen(navController: NavController, path: String?) {
     var propertiesFile by remember { mutableStateOf<File?>(null) }
     var pendingTransfer by remember { mutableStateOf<TransferOperation?>(null) }
     var selectionMenuOpen by remember { mutableStateOf(false) }
+    var accessError by remember { mutableStateOf<String?>(null) }
 
     fun toast(message: String) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     fun refresh() {
-        allFiles = StorageService.listFiles(currentDir)
+        val directory = currentDir
+        val error = when {
+            !directory.exists() -> "A pasta não existe ou foi removida."
+            !directory.canRead() -> "Sem permissão de leitura para esta pasta."
+            directory.listFiles() == null -> "Não foi possível ler esta pasta."
+            else -> null
+        }
+        accessError = error
+        allFiles = if (error == null) StorageService.listFiles(directory) else emptyList()
     }
 
     LaunchedEffect(currentDir.absolutePath) {
@@ -153,7 +165,7 @@ fun ExplorerScreen(navController: NavController, path: String?) {
 
     fun navigateTo(directory: File) {
         navController.navigate(
-            "explorer/${java.net.URLEncoder.encode(directory.absolutePath, "UTF-8")}"
+            "explorer/${RouteArgs.encode(directory.absolutePath)}"
         )
     }
 
@@ -259,6 +271,17 @@ fun ExplorerScreen(navController: NavController, path: String?) {
         }
     }
 
+    val safLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        if (uri != null) {
+            PermissionService.saveTreeUri(context, uri)
+            navController.navigate(
+                "safExplorer/${RouteArgs.encode(uri.toString())}"
+            )
+        }
+    }
+
     fun startTransfer(operation: TransferOperation) {
         if (selectedFiles.isEmpty()) return
         pendingTransfer = operation
@@ -324,6 +347,13 @@ fun ExplorerScreen(navController: NavController, path: String?) {
                         menuOpen = false
                     }
                 )
+                DropdownMenuItem(
+                    text = { Text("Abrir pasta protegida (SAF)") },
+                    onClick = {
+                        menuOpen = false
+                        safLauncher.launch(null)
+                    }
+                )
             }
         }
 
@@ -359,7 +389,7 @@ fun ExplorerScreen(navController: NavController, path: String?) {
                 store.gridView = gridMode
             }) {
                 Icon(
-                    if (gridMode) Icons.Filled.List else Icons.Filled.GridView,
+                    if (gridMode) Icons.AutoMirrored.Filled.List else Icons.Filled.GridView,
                     contentDescription = "Alterar visualização",
                     tint = PandoraGold
                 )
@@ -380,11 +410,18 @@ fun ExplorerScreen(navController: NavController, path: String?) {
 
         if (visibleFiles.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = if (query.isBlank()) "Pasta vazia" else "Nenhum item encontrado",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = PandoraTextSecondary
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = accessError ?: if (query.isBlank()) "Pasta vazia" else "Nenhum item encontrado",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = PandoraTextSecondary
+                    )
+                    if (accessError != null) {
+                        TextButton(onClick = { safLauncher.launch(null) }) {
+                            Text("Abrir pasta protegida (SAF)")
+                        }
+                    }
+                }
             }
         } else if (gridMode) {
             LazyVerticalGrid(

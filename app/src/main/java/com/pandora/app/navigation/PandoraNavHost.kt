@@ -9,6 +9,7 @@ import com.pandora.app.modules.apps.AppsScreen
 import com.pandora.app.modules.archives.ArchivesScreen
 import com.pandora.app.modules.converter.ConverterScreen
 import com.pandora.app.modules.explorer.ExplorerScreen
+import com.pandora.app.modules.explorer.SafExplorerScreen
 import com.pandora.app.engine.FileCategory
 import com.pandora.app.modules.library.ComicReaderScreen
 import com.pandora.app.modules.library.FavoritesScreen
@@ -37,24 +38,28 @@ fun PandoraNavHost(navController: NavHostController) {
         }
         composable("explorer/{path}") { backStackEntry ->
             val encodedPath = backStackEntry.arguments?.getString("path") ?: ""
-            val path = java.net.URLDecoder.decode(encodedPath, "UTF-8")
+            val path = RouteArgs.decode(encodedPath)
             ExplorerScreen(navController = navController, path = path)
         }
         composable(PandoraRoute.ImageViewer.route) { backStackEntry ->
-            val path = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("path") ?: "", "UTF-8")
+            val path = RouteArgs.decode(backStackEntry.arguments?.getString("path") ?: "")
             ImageViewerScreen(file = File(path), navController = navController)
         }
         composable(PandoraRoute.VideoPlayer.route) { backStackEntry ->
-            val path = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("path") ?: "", "UTF-8")
+            val path = RouteArgs.decode(backStackEntry.arguments?.getString("path") ?: "")
             VideoPlayerScreen(file = File(path), navController = navController)
         }
         composable(PandoraRoute.MusicPlayer.route) { backStackEntry ->
-            val path = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("path") ?: "", "UTF-8")
+            val path = RouteArgs.decode(backStackEntry.arguments?.getString("path") ?: "")
             MusicPlayerScreen(file = File(path), navController = navController)
         }
         composable(PandoraRoute.ComicReader.route) { backStackEntry ->
-            val path = java.net.URLDecoder.decode(backStackEntry.arguments?.getString("path") ?: "", "UTF-8")
+            val path = RouteArgs.decode(backStackEntry.arguments?.getString("path") ?: "")
             ComicReaderScreen(file = File(path), navController = navController)
+        }
+        composable(PandoraRoute.SafExplorer.route) { backStackEntry ->
+            val uri = RouteArgs.decode(backStackEntry.arguments?.getString("uri") ?: "")
+            SafExplorerScreen(rootUri = uri, navController = navController)
         }
         composable(PandoraRoute.Gallery.route) {
             MediaBrowserScreen(

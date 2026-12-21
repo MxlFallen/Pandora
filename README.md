@@ -2,9 +2,11 @@
 
 Pandora é uma central modular de gerenciamento de arquivos para Android, com identidade visual escura e dourada definida pelo **Sistema de Interface dos Titãs (SIT)**. O projeto utiliza Kotlin, Jetpack Compose, Material3 e armazenamento local real.
 
-> Status: implementação Android inicial funcional. O explorador, a persistência e vários módulos já têm comportamento real; integrações externas, alguns formatos e parte dos reprodutores ainda estão em evolução.
+> Status: versão 1.1.0 (versionCode 2), com implementação Android funcional e correções de estabilidade. O explorador, a persistência e vários módulos têm comportamento real; integrações externas, alguns formatos e parte dos reprodutores ainda estão em evolução.
 
 ## Compilação
+
+O relatório da versão 1.1.0 está em [Release 1.1.0](docs/RELEASE_1_1_0.md).
 
 Requisitos:
 
@@ -35,8 +37,10 @@ O repositório não versiona APKs, chaves de assinatura ou arquivos `local.prope
 
 ### Explorador e persistência
 
-- Navegação por pastas, busca, ordenação, modo lista/grade e arquivos ocultos configuráveis.
+- Navegação por pastas, busca, ordenação, modo lista/grade e arquivos ocultos configuráveis, sem limite artificial de itens ou profundidade.
+- Acesso aos volumes montados pelo Android, incluindo cartão SD quando presente, sem exibir armazenamento fictício.
 - Seleção múltipla, nova pasta, renomeação sem sobrescrita, cópia e movimento para pastas escolhidas pelo Seletor de Pastas do Android.
+- Acesso alternativo a pastas protegidas por SAF, com permissões persistentes, lista de pastas autorizadas e revogação nas Configurações.
 - Compartilhamento e abertura com aplicativos compatíveis por `FileProvider`.
 - Favoritos, lixeira com restauração, exclusão permanente e preferências persistidas em `SharedPreferences`.
 - Criação de pacotes ZIP a partir da seleção de itens.
@@ -62,6 +66,7 @@ O repositório não versiona APKs, chaves de assinatura ou arquivos `local.prope
 Esta versão não simula funcionalidades ausentes. Entre os pontos ainda pendentes:
 
 - Integrações autenticadas com Google Drive, MEGA, TeraBox, OneDrive e Dropbox.
+- Acesso direto irrestrito a pastas protegidas depende da autorização do Android; o Pandora oferece acesso SAF alternativo e revogável.
 - Descoberta Wi-Fi direta, recepção de transferência e acesso remoto entre aparelhos.
 - CBR/RAR, 7z e outros compactados que exigem bibliotecas específicas.
 - Edição de camadas PSD/IPV e conversões que exigem renderizadores ou codecs adicionais.
@@ -84,16 +89,18 @@ app/
 └── sit/        tema e componentes visuais compartilhados
 ```
 
-O Pandora Engine identifica o tipo real do arquivo e sugere o módulo responsável. Operações de arquivos são recursivas e validam destinos; extração de ZIP rejeita entradas que tentem sair do diretório de destino.
+O Pandora Engine identifica o tipo real do arquivo e sugere o módulo responsável. Arquivos ZIP são inspecionados pelo conteúdo interno para distinguir APK, EPUB, CBZ, XAPK e arquivos genéricos. Operações de arquivos são recursivas e validam destinos; extração de ZIP rejeita entradas que tentem sair do diretório de destino.
 
 ## Testes
 
-Os testes unitários cobrem:
+Os 16 testes unitários cobrem:
 
 - categorização e roteamento pelo Pandora Engine;
 - preservação de extensões específicas de arquivos baseados em ZIP;
 - cópia, movimento, renomeação e criação de nomes únicos;
-- extração/criação de ZIP e rejeição de ZIP Slip.
+- extração/criação de ZIP, rejeição de ZIP Slip e proteção contra destino dentro da origem;
+- varredura de mais de 400 itens, múltipla raiz e remoção de duplicatas;
+- codificação de rotas com caracteres especiais.
 
 ## Roadmap
 

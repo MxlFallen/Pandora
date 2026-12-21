@@ -1,7 +1,6 @@
 package com.pandora.app.modules.archives
 
 import android.content.Intent
-import android.os.Environment
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,7 +39,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.documentfile.provider.DocumentFile
 import androidx.navigation.NavController
-import com.pandora.app.engine.FileCategory
 import com.pandora.app.services.ArchiveEntryInfo
 import com.pandora.app.services.ArchiveService
 import com.pandora.app.services.DocumentFileOperations
@@ -63,7 +61,7 @@ import java.io.File
 fun ArchivesScreen(navController: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val root = remember { Environment.getExternalStorageDirectory() }
+    val roots = remember(context) { StorageService.getStorageFiles(context) }
     var archives by remember { mutableStateOf<List<File>>(emptyList()) }
     var selectedArchive by remember { mutableStateOf<File?>(null) }
     var entries by remember { mutableStateOf<List<ArchiveEntryInfo>>(emptyList()) }
@@ -77,8 +75,8 @@ fun ArchivesScreen(navController: NavController) {
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 MediaLibrary.scan(
-                    root,
-                    setOf(FileCategory.ARCHIVE),
+                    roots,
+                    emptySet(),
                     setOf("zip", "cbz", "rar", "7z", "tar", "gz")
                 )
             }

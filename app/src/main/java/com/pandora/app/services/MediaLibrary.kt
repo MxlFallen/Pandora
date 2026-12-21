@@ -5,34 +5,45 @@ import com.pandora.app.engine.PandoraEngine
 import java.io.File
 
 object MediaLibrary {
-    private data class PendingDirectory(val file: File, val depth: Int)
 
     fun scan(
         root: File,
         categories: Set<FileCategory>,
-        extensions: Set<String> = emptySet(),
-        limit: Int = 400,
-        maxDepth: Int = 8
+        extensions: Set<String> = emptySet()
+    ): List<File> = scan(listOf(root), categories, extensions)
+
+    fun scan(
+        roots: Iterable<File>,
+        categories: Set<FileCategory>,
+        extensions: Set<String> = emptySet()
     ): List<File> {
-        if (!root.exists()) return emptyList()
         val result = mutableListOf<File>()
-        val pending = ArrayDeque<PendingDirectory>()
-        val visited = mutableSetOf<String>()
-        pending.addLast(PendingDirectory(root, 0))
-        while (pending.isNotEmpty() && result.size < limit) {
-            val current = pending.removeFirst()
-            if (current.depth > maxDepth || !visited.add(current.file.canonicalPath)) continue
-            val children = current.file.listFiles() ?: continue
-            children.forEach { file ->
-                if (file.name.startsWith(".")) return@forEach
-                if (file.isDirectory) {
-                    pending.addLast(PendingDirectory(file, current.depth + 1))
-                } else if (matches(file, categories, extensions)) {
-                    result.add(file)
+        val visitedDirectories = mutableSetOf<String>()
+        val visitedFiles = mutableSetOf<String>()
+        roots.forEach rootsLoop@{ root ->
+            if (!root.exists()) return@rootsLoop
+            val pending = ArrayDeque<File>()
+            pending.addLast(root)
+            while (pending.isNotEmpty()) {
+                val current = pending.removeFirst()
+                if (!visitedDirectories.add(current.canonicalPath)) continue
+                val children = try {
+                    current.listFiles()
+                } catch (e: SecurityException) {
+                    null
+                } ?: continue
+                children.forEach childrenLoop@{ file ->
+                    if (file.name.startsWith(".")) return@childrenLoop
+                    if (file.isDirectory) {
+                        pending.addLast(file)
+                    } else if (matches(file, categories, extensions)) {
+                        val path = file.canonicalPath
+                        if (visitedFiles.add(path)) result.add(file)
+                    }
                 }
             }
         }
-        return result.sortedByDescending { it.lastModified() }.take(limit)
+        return result.sortedByDescending { it.lastModified() }
     }
 
     fun matches(file: File, categories: Set<FileCategory>, extensions: Set<String>): Boolean {

@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.pandora.app.navigation.RouteArgs
 import com.pandora.app.data.FavoriteEntry
 import com.pandora.app.data.PandoraStore
 import com.pandora.app.services.FileSharing
@@ -75,7 +76,7 @@ fun FavoritesScreen(navController: NavController) {
                             .clickable {
                                 if (file.isDirectory) {
                                     navController.navigate(
-                                        "explorer/${java.net.URLEncoder.encode(file.absolutePath, "UTF-8")}"
+                                        "explorer/${RouteArgs.encode(file.absolutePath)}"
                                     )
                                 } else if (!FileSharing.openView(context, file)) {
                                     Toast.makeText(context, "Não há aplicativo compatível", Toast.LENGTH_SHORT).show()

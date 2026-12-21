@@ -21,4 +21,5 @@ sealed class PandoraRoute(val route: String) {
     data object VideoPlayer : PandoraRoute("videoPlayer/{path}")
     data object MusicPlayer : PandoraRoute("musicPlayer/{path}")
     data object ComicReader : PandoraRoute("comicReader/{path}")
+    data object SafExplorer : PandoraRoute("safExplorer/{uri}")
 }

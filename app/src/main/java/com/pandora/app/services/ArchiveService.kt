@@ -69,6 +69,15 @@ object ArchiveService {
 
     fun createZip(files: List<File>, destination: File) {
         if (files.isEmpty()) throw IOException("Selecione pelo menos um item")
+        val destinationPath = destination.canonicalPath
+        files.forEach { file ->
+            if (file.isDirectory) {
+                val sourcePath = file.canonicalPath + File.separator
+                if (destinationPath == file.canonicalPath || destinationPath.startsWith(sourcePath)) {
+                    throw IOException("O ZIP de destino não pode ser criado dentro da própria origem")
+                }
+            }
+        }
         ZipOutputStream(destination.outputStream().buffered()).use { zip ->
             files.forEach { file -> addToZip(zip, file, file.name) }
         }
